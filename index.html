@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha voz</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#667eea">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        .main-content {
+            padding: 30px;
+        }
+        .message-display {
+            background: #f8f9fa;
+            border: 3px solid #667eea;
+            border-radius: 15px;
+            padding: 30px;
+            min-height: 120px;
+            font-size: 2em;
+            margin-bottom: 30px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .message-text {
+            flex: 1;
+            color: #333;
+        }
+        .message-text.empty {
+            color: #999;
+            font-style: italic;
+        }
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 20px 40px;
+            font-size: 1.3em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        .btn:active {
+            transform: translateY(0);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%);
+            color: white;
+        }
+        .btn-warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .tab {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border: 3px solid #667eea;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        .tab:hover {
+            background: #f0f0f0;
+        }
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .phrases-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .phrase-btn {
+            padding: 25px;
+            font-size: 1.2em;
+            border: 3px solid #667eea;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+        .phrase-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: scale(1.05);
+        }
+        .phrase-btn.selecting {
+            background: linear-gradient(90deg, #667eea var(--progress), white var(--progress));
+        }
+        .keyboard-container {
+            display: none;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .keyboard-container.active {
+            display: block;
+        }
+        .keyboard {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .key {
+            padding: 20px;
+            font-size: 1.5em;
+            border: 3px solid #667eea;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            text-align: center;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .key:hover {
+            background: #667eea;
+            color: white;
+            transform: scale(1.1);
+        }
+        .key.selecting {
+            background: linear-gradient(180deg, #667eea var(--progress), white var(--progress));
+        }
+        .key.space {
+            grid-column: span 4;
+        }
+        .key.special {
+            background: #f0f0f0;
+            font-size: 1.2em;
+        }
+        .settings {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .setting-item {
+            margin-bottom: 20px;
+        }
+        .setting-item label {
+            display: block;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .setting-item input[type="range"] {
+            width: 100%;
+            height: 10px;
+            border-radius: 5px;
+            outline: none;
+        }
+        .setting-item .value-display {
+            display: inline-block;
+            margin-left: 15px;
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+        .icon {
+            margin-right: 10px;
+        }
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+            .message-display {
+                font-size: 1.5em;
+                padding: 20px;
+            }
+            .btn {
+                padding: 15px 25px;
+                font-size: 1.1em;
+            }
+            .keyboard {
+                grid-template-columns: repeat(7, 1fr);
+            }
+            .phrases-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+        }
+        .dwell-indicator {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 5px solid #667eea;
+            pointer-events: none;
+            display: none;
+            z-index: 1000;
+        }
+        .dwell-indicator.active {
+            display: block;
+            animation: pulse 0.5s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+        }
+        .voice-indicator {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            background: #38ef7d;
+            border-radius: 50%;
+            margin-left: 10px;
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1> ❤️ Voz da Jacq!</h1>
+            <p class="subtitle">Minha voz, minha expressão!</p>
+        </header>
+        <div class="main-content">
+            <!-- Display da mensagem -->
+            <div class="message-display">
+                <div class="message-text empty" id="messageText">Selecione uma frase ou digite uma mensagem...</div>
+                <button class="btn btn-danger" onclick="clearMessage()" style="padding: 15px 25px;">
+                    🗑️ Limpar
+                </button>
+            </div>
+            <!-- Controles principais -->
+            <div class="controls">
+                <button class="btn btn-success" onclick="speakMessage()">
+                    🔊 Falar Mensagem
+                </button>
+                <button class="btn btn-primary" onclick="toggleKeyboard()">
+                    ⌨️ Teclado Virtual
+                </button>
+                <button class="btn btn-warning" onclick="toggleDwellMode()">
+                    👁️ Modo Olhar: <span id="dwellStatus">Desligado</span>
+                </button>
+            </div>
+            <!-- Abas de categorias -->
+            <div class="tabs">
+                <div class="tab active" data-category="necessidades" onclick="switchCategory('necessidades')">
+                    🏥 Necessidades
+                </div>
+                <div class="tab" data-category="sentimentos" onclick="switchCategory('sentimentos')">
+                    ❤️ Sentimentos
+                </div>
+                <div class="tab" data-category="familia" onclick="switchCategory('familia')">
+                    👨‍👩‍👧‍👦 Família
+                </div>
+                <div class="tab" data-category="cotidiano" onclick="switchCategory('cotidiano')">
+                    🏠 Cotidiano
+                </div>
+                <div class="tab" data-category="perguntas" onclick="switchCategory('perguntas')">
+                    ❓ Perguntas
+                </div>
+                <div class="tab" data-category="emergencia" onclick="switchCategory('emergencia')">
+                    🚨 Emergência
+                </div>
+            </div>
+            <!-- Grid de frases prontas -->
+            <div class="phrases-grid" id="phrasesGrid">
+                <!-- Frases serão inseridas aqui via JavaScript -->
+            </div>
+            <!-- Teclado virtual -->
+            <div class="keyboard-container" id="keyboardContainer">
+                <h2 style="margin-bottom: 15px;">⌨️ Teclado Virtual</h2>
+                <div class="keyboard" id="keyboard">
+                    <!-- Teclado será gerado via JavaScript -->
+                </div>
+            </div>
+            <!-- Configurações -->
+            <div class="settings">
+                <h2 style="margin-bottom: 20px;">⚙️ Configurações</h2>
+                <div class="setting-item">
+                    <label>
+                        Tempo de Seleção (Dwell Time):
+                        <span class="value-display" id="dwellTimeDisplay">2.0s</span>
+                    </label>
+                    <input type="range" min="0.5" max="5" step="0.1" value="2" id="dwellTimeSlider" onchange="updateDwellTime()">
+                </div>
+                <div class="setting-item">
+                    <label>
+                        Velocidade da Voz:
+                        <span class="value-display" id="voiceRateDisplay">1.0x</span>
+                    </label>
+                    <input type="range" min="0.5" max="2" step="0.1" value="1" id="voiceRateSlider" onchange="updateVoiceRate()">
+                </div>
+                <div class="setting-item">
+                    <label>
+                        Volume da Voz:
+                        <span class="value-display" id="voiceVolumeDisplay">100%</span>
+                    </label>
+                    <input type="range" min="0" max="1" step="0.1" value="1" id="voiceVolumeSlider" onchange="updateVoiceVolume()">
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="dwell-indicator" id="dwellIndicator"></div>
+    <script>
+        // Banco de frases por categoria
+        const phrases = {
+            necessidades: [
+                "Estou com dor",
+                "Preciso de água",
+                "Quero comer",
+                "Preciso ir ao banheiro",
+                "Estou com frio",
+                "Estou com calor",
+                "Quero tomar banho",
+                "Preciso de remédio",
+                "Estou cansada",
+                "Quero descansar",
+                "Preciso mudar de posição",
+                "Estou desconfortável"
+            ],
+            sentimentos: [
+                "Estou feliz",
+                "Estou triste",
+                "Estou com medo",
+                "Estou preocupada",
+                "Estou animada",
+                "Estou entediada",
+                "Estou com saudade",
+                "Estou irritada",
+                "Estou calma",
+                "Estou ansiosa",
+                "Amo vocês",
+                "Obrigada"
+            ],
+            familia: [
+                "Onde está minha filha?",
+                "Onde está meu filho?",
+                "Quero falar com a família",
+                "Chamem meu marido",
+                "Estou com saudade de vocês",
+                "Vocês podem ficar comigo?",
+                "Obrigada por cuidarem de mim",
+                "Amo muito vocês",
+                "Vocês são minha força",
+                "Estou orgulhosa de vocês"
+            ],
+            cotidiano: [
+                "Quero assistir TV",
+                "Podem mudar o canal?",
+                "Quero ouvir música",
+                "Está muito barulho",
+                "Podem abrir a janela?",
+                "Podem fechar a janela?",
+                "Acendam a luz",
+                "Apaguem a luz",
+                "Quero receber visitas",
+                "Preciso de privacidade",
+                "Que horas são?",
+                "Que dia é hoje?"
+            ],
+            perguntas: [
+                "Posso fazer isso?",
+                "Você pode me ajudar?",
+                "Quando vamos sair?",
+                "Tem alguém aí?",
+                "O que vamos comer?",
+                "Já é hora do remédio?",
+                "Você pode repetir?",
+                "Entendi mal?",
+                "Posso escolher?",
+                "Tem outra opção?"
+            ],
+            emergencia: [
+                "PRECISO DE AJUDA URGENTE!",
+                "ESTOU PASSANDO MAL!",
+                "CHAMEM O MÉDICO!",
+                "DOR MUITO FORTE!",
+                "NÃO CONSIGO RESPIRAR BEM!",
+                "ALGO ESTÁ ERRADO!",
+                "LIGUEM PARA EMERGÊNCIA!",
+                "PRECISO DE ATENÇÃO AGORA!"
+            ]
+        };
+        // Variáveis globais
+        let currentMessage = "";
+        let currentCategory = "necessidades";
+        let dwellMode = false;
+        let dwellTime = 2000; // 2 segundos
+        let voiceRate = 1;
+        let voiceVolume = 1;
+        let dwellTimer = null;
+        let currentHoverElement = null;
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            generateKeyboard();
+            loadPhrases();
+            // Testar suporte a voz
+            if ('speechSynthesis' in window) {
+                console.log('Síntese de voz disponível');
+            } else {
+                alert('Seu navegador não suporta síntese de voz. Por favor, use Chrome, Edge ou Safari.');
+            }
+        });
+        // Gerar teclado virtual
+        function generateKeyboard() {
+            const keyboard = document.getElementById('keyboard');
+            const layout = [
+                ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+                ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ç'],
+                ['Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '?'],
+                ['ESPAÇO', 'APAGAR']
+            ];
+            layout.forEach(row => {
+                row.forEach(key => {
+                    const keyElement = document.createElement('div');
+                    keyElement.className = 'key';
+                    if (key === 'ESPAÇO') {
+                        keyElement.className += ' space special';
+                        keyElement.textContent = 'Espaço';
+                        keyElement.onclick = () => addToMessage(' ');
+                    } else if (key === 'APAGAR') {
+                        keyElement.className += ' special';
+                        keyElement.textContent = '← Apagar';
+                        keyElement.onclick = () => {
+                            currentMessage = currentMessage.slice(0, -1);
+                            updateMessageDisplay();
+                        };
+                    } else {
+                        keyElement.textContent = key;
+                        keyElement.onclick = () => addToMessage(key);
+                    }
+                    keyboard.appendChild(keyElement);
+                });
+            });
+        }
+        // Carregar frases da categoria atual
+        function loadPhrases() {
+            const grid = document.getElementById('phrasesGrid');
+            grid.innerHTML = '';
+            phrases[currentCategory].forEach(phrase => {
+                const btn = document.createElement('div');
+                btn.className = 'phrase-btn';
+                btn.textContent = phrase;
+                btn.onclick = () => selectPhrase(phrase);
+                grid.appendChild(btn);
+            });
+        }
+        // Alternar categoria
+        function switchCategory(category) {
+            currentCategory = category;
+            // Atualizar abas
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector(`[data-category="${category}"]`).classList.add('active');
+            loadPhrases();
+        }
+        // Selecionar frase
+        function selectPhrase(phrase) {
+            currentMessage = phrase;
+            updateMessageDisplay();
+            speakMessage();
+        }
+        // Adicionar ao texto
+        function addToMessage(char) {
+            currentMessage += char;
+            updateMessageDisplay();
+        }
+        // Limpar mensagem
+        function clearMessage() {
+            currentMessage = "";
+            updateMessageDisplay();
+        }
+        // Atualizar display
+        function updateMessageDisplay() {
+            const display = document.getElementById('messageText');
+            if (currentMessage.trim() === "") {
+                display.textContent = "Selecione uma frase ou digite uma mensagem...";
+                display.classList.add('empty');
+            } else {
+                display.textContent = currentMessage;
+                display.classList.remove('empty');
+            }
+        }
+        // Falar mensagem
+        function speakMessage() {
+            if (currentMessage.trim() === "") {
+                alert("Nenhuma mensagem para falar!");
+                return;
+            }
+            // Cancelar qualquer fala anterior
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(currentMessage);
+            utterance.lang = 'pt-BR';
+            utterance.rate = voiceRate;
+            utterance.volume = voiceVolume;
+            // Tentar usar uma voz feminina em português
+            const voices = window.speechSynthesis.getVoices();
+            const ptVoice = voices.find(voice => voice.lang.startsWith('pt'));
+            if (ptVoice) {
+                utterance.voice = ptVoice;
+            }
+            window.speechSynthesis.speak(utterance);
+        }
+        // Alternar teclado
+        function toggleKeyboard() {
+            const keyboard = document.getElementById('keyboardContainer');
+            keyboard.classList.toggle('active');
+        }
+        // Modo de seleção por olhar (dwell)
+        function toggleDwellMode() {
+            dwellMode = !dwellMode;
+            document.getElementById('dwellStatus').textContent = dwellMode ? 'Ligado' : 'Desligado';
+            if (dwellMode) {
+                enableDwellMode();
+            } else {
+                disableDwellMode();
+            }
+        }
+        function enableDwellMode() {
+            // Adicionar listeners de mouse hover a todos os elementos clicáveis
+            document.querySelectorAll('.phrase-btn, .key, .btn').forEach(element => {
+                element.addEventListener('mouseenter', startDwell);
+                element.addEventListener('mouseleave', cancelDwell);
+            });
+        }
+        function disableDwellMode() {
+            // Remover listeners
+            document.querySelectorAll('.phrase-btn, .key, .btn').forEach(element => {
+                element.removeEventListener('mouseenter', startDwell);
+                element.removeEventListener('mouseleave', cancelDwell);
+            });
+            cancelDwell();
+        }
+        function startDwell(event) {
+            if (!dwellMode) return;
+            currentHoverElement = event.target;
+            let progress = 0;
+            const steps = 20;
+            const interval = dwellTime / steps;
+            dwellTimer = setInterval(() => {
+                progress += (100 / steps);
+                currentHoverElement.style.setProperty('--progress', progress + '%');
+                currentHoverElement.classList.add('selecting');
+                if (progress >= 100) {
+                    currentHoverElement.click();
+                    cancelDwell();
+                }
+            }, interval);
+        }
+        function cancelDwell() {
+            if (dwellTimer) {
+                clearInterval(dwellTimer);
+                dwellTimer = null;
+            }
+            if (currentHoverElement) {
+                currentHoverElement.classList.remove('selecting');
+                currentHoverElement.style.setProperty('--progress', '0%');
+                currentHoverElement = null;
+            }
+        }
+        // Atualizar configurações
+        function updateDwellTime() {
+            const slider = document.getElementById('dwellTimeSlider');
+            dwellTime = parseFloat(slider.value) * 1000;
+            document.getElementById('dwellTimeDisplay').textContent = slider.value + 's';
+        }
+        function updateVoiceRate() {
+            const slider = document.getElementById('voiceRateSlider');
+            voiceRate = parseFloat(slider.value);
+            document.getElementById('voiceRateDisplay').textContent = slider.value + 'x';
+        }
+        function updateVoiceVolume() {
+            const slider = document.getElementById('voiceVolumeSlider');
+            voiceVolume = parseFloat(slider.value);
+            document.getElementById('voiceVolumeDisplay').textContent = Math.round(slider.value * 100) + '%';
+        }
+        // Carregar vozes quando disponíveis
+        if (window.speechSynthesis.onvoiceschanged !== undefined) {
+            window.speechSynthesis.onvoiceschanged = function() {
+                window.speechSynthesis.getVoices();
+            };
+        }
+        // Atalhos de teclado
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                speakMessage();
+            } else if (e.key === 'Escape') {
+                clearMessage();
+            }
+        });
+    </script>
+
+    <script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js");
+  }
+</script>
+
+    <footer style="
+    text-align: center;
+    margin-top: 40px;
+    padding: 25px 15px;
+    font-size: 1.1em;
+    font-weight: 600;
+    color: #ffffff;
+    background: linear-gradient(135deg, #3a3a8c, #5e3aa1);
+">
+    Criado por <strong>Tiago Pereira</strong> com carinho para minha sogra <strong>Jacqueline Myrna</strong> ❤️
+</footer>
+
+
+</body>
+</html>
